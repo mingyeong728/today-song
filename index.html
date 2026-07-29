@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>전생 테스트</title>
+<meta property="og:title" content="전생 테스트">
+<meta property="og:description" content="질문 10가지로 알아보는 나의 전생 캐릭터. 당신의 전생은 누구였을까요?">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#c9a227;
+    --gold-dark:#a9841f;
+    --plum:#4a2f6b;
+    --ink:#241c38;
+    --bg1:#140b26;
+    --bg2:#2a1852;
+    --card:#fdfaf3;
+    --sub:#8d7fa3;
+    --accent1:#a9841f;
+    --accent2:#4a2f6b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Noto Sans KR','Malgun Gothic',sans-serif;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,255,255,0.06) 0, transparent 3%),
+      radial-gradient(circle at 80% 15%, rgba(255,255,255,0.08) 0, transparent 2%),
+      radial-gradient(circle at 60% 70%, rgba(255,255,255,0.05) 0, transparent 2%),
+      radial-gradient(circle at 30% 85%, rgba(255,255,255,0.07) 0, transparent 2%),
+      radial-gradient(circle at 90% 60%, rgba(255,255,255,0.05) 0, transparent 2%),
+      radial-gradient(circle at top, var(--bg2), var(--bg1));
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    color:var(--ink);
+  }
+  .app{ width:100%; max-width:460px; }
+  .card{
+    position:relative;
+    background:var(--card);
+    border-radius:22px;
+    padding:40px 30px 34px;
+    box-shadow:0 24px 60px rgba(0,0,0,0.45);
+    text-align:center;
+    animation:pop .35s ease;
+    overflow:hidden;
+    border:1px solid rgba(0,0,0,0.04);
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    top:0; left:0; right:0;
+    height:4px;
+    background:linear-gradient(90deg, var(--accent1), var(--accent2));
+  }
+  @keyframes pop{
+    from{opacity:0; transform:translateY(12px) scale(.98);}
+    to{opacity:1; transform:translateY(0) scale(1);}
+  }
+  .page{display:none;}
+  .page.active{display:block;}
+
+  h1{
+    font-family:'Noto Serif KR', serif;
+    font-size:26px; margin:0 0 10px; color:var(--plum); letter-spacing:0.5px;
+  }
+  .subtitle{ color:var(--sub); font-size:14px; margin-bottom:28px; line-height:1.7; }
+
+  .icon-svg{
+    fill:none;
+    stroke:currentColor;
+    stroke-width:2.3;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+  .icon-svg.small{ width:15px; height:15px; color:var(--gold-dark); flex:none; }
+
+  .intro-badge{
+    width:104px; height:104px;
+    margin:0 auto 16px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 35% 30%, #f2edf9, #e2d7f2 65%, #cdb9e6);
+    box-shadow:inset 0 0 0 1px rgba(74,47,107,0.15), 0 10px 24px rgba(74,47,107,0.2);
+  }
+  .intro-badge .icon-svg{ width:48px; height:48px; color:var(--plum); }
+
+  button{
+    border:none;
+    border-radius:999px;
+    padding:14px 30px;
+    font-size:15px;
+    font-weight:700;
+    font-family:inherit;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg, var(--gold-dark), var(--plum));
+    color:#fff;
+    box-shadow:0 10px 22px rgba(74,47,107,0.3);
+  }
+  .btn-primary:hover{ transform:translateY(-2px) scale(1.02); }
+  .hint{ font-size:12px; color:var(--sub); margin-top:16px; }
+
+  /* Quiz */
+  .progress{ display:flex; gap:5px; justify-content:center; margin-bottom:22px; flex-wrap:wrap; }
+  .dot{ width:24px; height:5px; border-radius:3px; background:#e9e2f2; transition:background .2s ease;}
+  .dot.done{ background:var(--gold-dark); }
+  .dot.current{ background:var(--plum); }
+  .qcount{ font-size:12px; color:var(--sub); margin-bottom:10px; font-weight:700; letter-spacing:1px; }
+  .question{ font-family:'Noto Serif KR', serif; font-size:19px; font-weight:700; margin-bottom:20px; line-height:1.5; color:var(--ink); }
+  .options{ display:flex; flex-direction:column; gap:10px; }
+  .option{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:#faf8f2;
+    border:1px solid #ece4d8;
+    border-radius:14px;
+    padding:13px 16px;
+    text-align:left;
+    font-size:14.5px;
+    color:var(--ink);
+    cursor:pointer;
+    transition:.15s ease;
+  }
+  .option:hover{
+    border-color:var(--gold-dark);
+    background:#fbf3e2;
+    transform:translateX(2px);
+  }
+  .option:focus-visible{
+    outline:2px solid var(--plum);
+    outline-offset:2px;
+    border-color:var(--gold-dark);
+    background:#fbf3e2;
+  }
+  .opt-badge{
+    flex:none;
+    width:24px; height:24px;
+    border-radius:50%;
+    background:#ece4d8;
+    color:var(--plum);
+    font-size:12px;
+    font-weight:800;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .option:hover .opt-badge{
+    background:var(--gold-dark);
+    color:#fff;
+  }
+
+  /* Result */
+  .result-badge{
+    width:128px; height:128px;
+    margin:0 auto 14px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:
+      radial-gradient(circle at 32% 28%, rgba(255,255,255,0.35), rgba(255,255,255,0) 55%),
+      linear-gradient(135deg, var(--accent1), var(--accent2));
+    box-shadow:0 0 0 5px rgba(0,0,0,0.04), 0 14px 28px rgba(0,0,0,0.22);
+  }
+  .result-badge .icon-svg{
+    width:58px; height:58px;
+    color:#fdfaf3;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,0.25));
+  }
+  .result-title{ font-size:12.5px; color:var(--sub); margin-bottom:4px; letter-spacing:1px; }
+  .result-name{ font-family:'Noto Serif KR', serif; font-size:24px; font-weight:700; margin-bottom:20px; color:var(--accent2); }
+  .result-section{
+    text-align:left;
+    background:#faf7f0;
+    border-radius:16px;
+    padding:16px 18px;
+    margin-bottom:12px;
+    border:1px solid rgba(0,0,0,0.03);
+  }
+  .result-section h3{
+    font-size:13px; color:var(--gold-dark); margin:0 0 10px;
+    display:flex; align-items:center; gap:7px;
+    text-transform:uppercase; letter-spacing:0.5px;
+  }
+  .result-section p{ margin:0; font-size:14px; line-height:1.7; color:var(--ink); }
+  .traits{ display:flex; flex-wrap:wrap; gap:8px; margin-top:2px; }
+  .trait{
+    background:#efe6f6;
+    color:var(--plum);
+    font-size:12.5px;
+    font-weight:700;
+    padding:6px 12px;
+    border-radius:999px;
+  }
+
+  .stat-row{
+    display:grid;
+    grid-template-columns:60px 1fr 30px;
+    align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .stat-row:last-child{ margin-bottom:0; }
+  .stat-label{ font-size:12px; color:var(--sub); font-weight:700; }
+  .stat-track{
+    height:8px;
+    border-radius:5px;
+    background:#e9e2f2;
+    overflow:hidden;
+  }
+  .stat-fill{
+    height:100%;
+    width:0%;
+    border-radius:5px;
+    background:linear-gradient(90deg, var(--accent1), var(--accent2));
+    transition:width 1s cubic-bezier(.2,.9,.3,1);
+  }
+  .stat-value{ font-size:12px; color:var(--ink); font-weight:700; text-align:right; }
+
+  .result-quote{
+    text-align:left;
+    border-left:3px solid var(--accent1);
+    background:linear-gradient(135deg, rgba(0,0,0,0.02), transparent);
+    padding:14px 16px;
+    margin-bottom:12px;
+    border-radius:0 12px 12px 0;
+  }
+  .result-quote p{
+    margin:0;
+    font-family:'Noto Serif KR', serif;
+    font-size:14.5px;
+    font-style:italic;
+    line-height:1.6;
+    color:var(--accent2);
+  }
+
+  .compat-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .compat-icon{
+    flex:none;
+    width:34px; height:34px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg, var(--accent1), var(--accent2));
+  }
+  .compat-icon .icon-svg{ width:18px; height:18px; color:#fdfaf3; }
+  .compat-text{ font-size:13.5px; color:var(--ink); line-height:1.5; }
+  .compat-text b{ color:var(--accent2); }
+
+  .btn-row{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:8px; }
+  .btn-secondary{
+    background:#f1ece0;
+    color:var(--plum);
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .btn-secondary:hover{ transform:translateY(-2px); }
+  .btn-primary.btn-share{ display:inline-flex; align-items:center; gap:6px; }
+  .btn-share .icon-svg{ width:15px; height:15px; color:#fff; }
+
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:28px;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--ink);
+    color:#fdfaf3;
+    font-size:13px;
+    font-weight:600;
+    padding:12px 20px;
+    border-radius:999px;
+    box-shadow:0 10px 24px rgba(0,0,0,0.3);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+    z-index:100;
+    white-space:nowrap;
+  }
+  .toast.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<defs>
+  <symbol id="icon-crystal" viewBox="0 0 48 48">
+    <circle cx="24" cy="22" r="10"/>
+    <path d="M15 36h18"/>
+    <path d="M18 32h12"/>
+    <path d="M24 8v4M13 13l3 3M35 13l-3 3"/>
+  </symbol>
+  <symbol id="icon-king" viewBox="0 0 48 48">
+    <polygon points="9,34 9,20 16,27 24,14 32,27 39,20 39,34"/>
+    <circle cx="9" cy="20" r="1.6" style="fill:currentColor"/>
+    <circle cx="24" cy="14" r="2" style="fill:currentColor"/>
+    <circle cx="39" cy="20" r="1.6" style="fill:currentColor"/>
+  </symbol>
+  <symbol id="icon-pharaoh" viewBox="0 0 48 48">
+    <polygon points="24,9 40,34 8,34"/>
+    <line x1="14.7" y1="24" x2="33.3" y2="24"/>
+    <circle cx="24" cy="5" r="2.2"/>
+  </symbol>
+  <symbol id="icon-viking" viewBox="0 0 48 48">
+    <line x1="24" y1="9" x2="24" y2="39"/>
+    <path d="M24 13 L37 19 L24 27 Z"/>
+    <line x1="19" y1="35" x2="29" y2="35"/>
+  </symbol>
+  <symbol id="icon-wizard" viewBox="0 0 48 48">
+    <path d="M29 11 A11 11 0 1 0 29 35 A9 9 0 1 1 29 11 Z"/>
+    <path d="M37 8 L38 12 L42 13 L38 14 L37 18 L36 14 L32 13 L36 12 Z"/>
+  </symbol>
+  <symbol id="icon-gypsy" viewBox="0 0 48 48">
+    <path d="M24 10 C14 10 8 17 8 24 C8 30 12 33 16 31 C18.5 29.5 17 26.5 19.5 25 C22 23.5 25 26 29 25 C35 23 40 19 40 15 C40 11 32 10 24 10 Z"/>
+    <circle cx="17" cy="18" r="1.6" style="fill:currentColor"/>
+    <circle cx="24" cy="15" r="1.6" style="fill:currentColor"/>
+    <circle cx="31" cy="18" r="1.6" style="fill:currentColor"/>
+    <circle cx="15" cy="27" r="2"/>
+  </symbol>
+  <symbol id="icon-samurai" viewBox="0 0 48 48">
+    <path d="M23 8 C22 8 21.5 10 21.5 13 L21.5 30"/>
+    <ellipse cx="24" cy="30" rx="7" ry="2.2"/>
+    <line x1="24" y1="30" x2="24" y2="40"/>
+  </symbol>
+  <symbol id="icon-pirate" viewBox="0 0 48 48">
+    <circle cx="24" cy="10" r="3.4"/>
+    <line x1="24" y1="13.4" x2="24" y2="35"/>
+    <line x1="15" y1="18" x2="33" y2="18"/>
+    <path d="M24 35 C17 35 13 30 13 25"/>
+    <path d="M24 35 C31 35 35 30 35 25"/>
+  </symbol>
+  <symbol id="icon-mermaid" viewBox="0 0 48 48">
+    <path d="M24 35 C18 30 16 21 20 13"/>
+    <path d="M24 35 L24 13"/>
+    <path d="M24 35 C30 30 32 21 28 13"/>
+    <path d="M14 35 Q24 41 34 35"/>
+  </symbol>
+  <symbol id="icon-shaman" viewBox="0 0 48 48">
+    <path d="M24 8 C32 15 32 29 24 40 C16 29 16 15 24 8 Z"/>
+    <line x1="24" y1="11" x2="24" y2="37"/>
+    <line x1="24" y1="17" x2="18.5" y2="15"/>
+    <line x1="24" y1="17" x2="29.5" y2="15"/>
+    <line x1="24" y1="23" x2="18" y2="21"/>
+    <line x1="24" y1="23" x2="30" y2="21"/>
+    <line x1="24" y1="29" x2="19" y2="28"/>
+    <line x1="24" y1="29" x2="29" y2="28"/>
+  </symbol>
+  <symbol id="icon-monk" viewBox="0 0 48 48">
+    <path d="M24 34 C22 24 22 16 24 12 C26 16 26 24 24 34 Z"/>
+    <path d="M24 34 C16 30 12 22 14 16 C20 18 24 26 24 34 Z"/>
+    <path d="M24 34 C32 30 36 22 34 16 C28 18 24 26 24 34 Z"/>
+    <line x1="12" y1="34" x2="36" y2="34"/>
+  </symbol>
+  <symbol id="icon-merchant" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="14"/>
+    <line x1="24" y1="7" x2="24" y2="11"/>
+    <line x1="24" y1="37" x2="24" y2="41"/>
+    <line x1="7" y1="24" x2="11" y2="24"/>
+    <line x1="37" y1="24" x2="41" y2="24"/>
+    <polygon points="24,16 27.5,24 24,32 20.5,24" style="fill:currentColor;opacity:0.18"/>
+  </symbol>
+  <symbol id="icon-noble" viewBox="0 0 48 48">
+    <path d="M24 38 L11 17"/>
+    <path d="M24 38 L18 12"/>
+    <path d="M24 38 L24 9"/>
+    <path d="M24 38 L30 12"/>
+    <path d="M24 38 L37 17"/>
+    <path d="M11 17 Q24 3 37 17"/>
+  </symbol>
+  <symbol id="icon-book" viewBox="0 0 48 48">
+    <path d="M8 10 C13 8 19 8 24 10 C29 8 35 8 40 10 V36 C35 34 29 34 24 36 C19 34 13 34 8 36 Z"/>
+    <line x1="24" y1="10" x2="24" y2="36"/>
+  </symbol>
+  <symbol id="icon-sparkle" viewBox="0 0 48 48">
+    <path d="M24 8 L27 21 L40 24 L27 27 L24 40 L21 27 L8 24 L21 21 Z"/>
+  </symbol>
+  <symbol id="icon-chart" viewBox="0 0 48 48">
+    <line x1="10" y1="40" x2="10" y2="16"/>
+    <line x1="10" y1="40" x2="40" y2="40"/>
+    <line x1="17" y1="40" x2="17" y2="26"/>
+    <line x1="25" y1="40" x2="25" y2="18"/>
+    <line x1="33" y1="40" x2="33" y2="30"/>
+  </symbol>
+  <symbol id="icon-share" viewBox="0 0 48 48">
+    <path d="M24 30V8"/>
+    <path d="M16 16 L24 8 L32 16"/>
+    <path d="M12 22 V38 H36 V22"/>
+  </symbol>
+  <symbol id="icon-heart" viewBox="0 0 48 48">
+    <path d="M24 39 C10 30 6 22 6 15.5 C6 10 10.5 7 15 7 C19 7 22 9.5 24 13 C26 9.5 29 7 33 7 C37.5 7 42 10 42 15.5 C42 22 38 30 24 39 Z"/>
+  </symbol>
+  <symbol id="icon-gumiho" viewBox="0 0 48 48">
+    <path d="M14 20 L18 10 L22 20"/>
+    <path d="M26 20 L30 10 L34 20"/>
+    <path d="M14 20 C14 30 18 36 24 36 C30 36 34 30 34 20 C34 20 30 24 24 24 C18 24 14 20 14 20 Z"/>
+    <path d="M20 40 C22 36 22 33 20 30"/>
+    <path d="M24 41 C24 37 24 33 24 30"/>
+    <path d="M28 40 C26 36 26 33 28 30"/>
+  </symbol>
+  <symbol id="icon-dokkaebi" viewBox="0 0 48 48">
+    <path d="M18 10 C14 14 14 22 18 26 L30 26 C34 22 34 14 30 10 C26 6 22 6 18 10 Z"/>
+    <circle cx="20" cy="14" r="1.6" style="fill:currentColor"/>
+    <circle cx="28" cy="14" r="1.6" style="fill:currentColor"/>
+    <circle cx="24" cy="20" r="1.6" style="fill:currentColor"/>
+    <line x1="24" y1="26" x2="24" y2="40"/>
+  </symbol>
+  <symbol id="icon-phoenix" viewBox="0 0 48 48">
+    <path d="M24 14 C16 14 8 20 6 28 C12 26 18 24 24 22"/>
+    <path d="M24 14 C32 14 40 20 42 28 C36 26 30 24 24 22"/>
+    <path d="M24 22 C22 28 18 34 12 40"/>
+    <path d="M24 22 C26 28 30 34 36 40"/>
+    <path d="M24 22 C24 28 24 34 24 40"/>
+  </symbol>
+  <symbol id="icon-dragon" viewBox="0 0 48 48">
+    <path d="M10 30 C10 22 16 16 24 16 C28 16 30 14 30 11"/>
+    <path d="M24 16 L20 10"/>
+    <path d="M27 16 L26 9"/>
+    <path d="M10 30 C10 34 13 37 17 37"/>
+    <path d="M30 20 C34 22 38 26 38 32 C38 36 35 39 31 39"/>
+    <circle cx="14" cy="24" r="1.6" style="fill:currentColor"/>
+  </symbol>
+</defs>
+</svg>
+
+<div class="app">
+
+  <!-- PAGE 1: 인트로 -->
+  <div class="page active" id="page-intro">
+    <div class="card">
+      <div class="intro-badge"><svg class="icon-svg"><use href="#icon-crystal"></use></svg></div>
+      <h1>전생 테스트</h1>
+      <p class="subtitle">당신의 전생을 확인해보세요!</p>
+      <button class="btn-primary" id="btn-start">테스트 시작하기</button>
+    </div>
+  </div>
+
+  <!-- PAGE 2: 질문 -->
+  <div class="page" id="page-quiz">
+    <div class="card">
+      <div class="qcount" id="qcount"></div>
+      <div class="progress" id="progress"></div>
+      <div class="question" id="question-text"></div>
+      <div class="options" id="options-list"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: 결과 -->
+  <div class="page" id="page-result">
+    <div class="card" id="result-card">
+      <div class="result-badge"><svg class="icon-svg" id="result-icon"><use id="result-icon-use" href="#icon-king"></use></svg></div>
+      <div class="result-title">당신의 전생은?</div>
+      <div class="result-name" id="result-name"></div>
+
+      <div class="result-section">
+        <h3><svg class="icon-svg small"><use href="#icon-book"></use></svg> 이야기</h3>
+        <p id="result-desc"></p>
+      </div>
+      <div class="result-quote">
+        <p id="result-tagline"></p>
+      </div>
+      <div class="result-section">
+        <h3><svg class="icon-svg small"><use href="#icon-sparkle"></use></svg> 특징</h3>
+        <div class="traits" id="result-traits"></div>
+      </div>
+      <div class="result-section">
+        <h3><svg class="icon-svg small"><use href="#icon-chart"></use></svg> 전생 능력치</h3>
+        <div id="result-stats"></div>
+      </div>
+      <div class="result-section">
+        <h3><svg class="icon-svg small"><use href="#icon-heart"></use></svg> 찰떡궁합 전생</h3>
+        <div class="compat-row">
+          <div class="compat-icon"><svg class="icon-svg" id="compat-icon-svg"><use id="compat-icon-use" href="#icon-king"></use></svg></div>
+          <div class="compat-text">당신과 잘 통하는 전생은 <b id="compat-name"></b>예요.</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" id="btn-restart">다시 테스트하기</button>
+        <button class="btn-primary btn-share" id="btn-share"><svg class="icon-svg"><use href="#icon-share"></use></svg> 결과 공유하기</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var LIVES = {
+    king: {
+      name:"조선의 왕(여왕)", icon:"icon-king",
+      colors:["#c9a227","#7a2e2e"],
+      desc:"당신은 전생에 나라를 다스리던 왕(여왕)이었을 가능성이 높아요. 수많은 사람들의 삶이 당신의 결정 하나에 달려 있었기에, 늘 신중하면서도 단호하게 판단해야 했죠. 겉으로는 흔들림 없는 위엄을 보였지만, 밤이 되면 홀로 앉아 그 무게를 감당해야 하는 고독한 자리이기도 했어요. 그럼에도 당신은 사람들을 지키고 이끄는 일에서 진짜 의미를 찾는 사람이었어요. 지금의 당신에게도 그 시절의 책임감과 리더십이 조용히 흐르고 있을 거예요.",
+      tagline:"이끄는 것이 두렵지 않은 사람, 그것이 바로 당신입니다.",
+      traits:["리더십","책임감","품위","결단력"],
+      stats:{leader:95, free:40, charisma:80, wisdom:70, courage:75}
+    },
+    pharaoh: {
+      name:"이집트의 파라오", icon:"icon-pharaoh",
+      colors:["#c9a227","#1f6f68"],
+      desc:"당신은 전생에 신처럼 추앙받던 이집트의 파라오였을 확률이 높아요. 광활한 사막 위에 영원히 남을 신전을 세우며, 시대를 초월한 야망을 품고 살았죠. 사람들은 당신의 말 한마디에 고개를 숙였고, 당신은 그 권위를 당연하게 받아들일 만큼 타고난 카리스마를 지니고 있었어요. 하지만 그 화려함 뒤에는 영원함에 대한 갈망과 외로운 책임이 함께 있었답니다. 지금도 당신에게는 남들과는 다른 특별한 존재감이 남아있을 거예요.",
+      tagline:"평범함을 거부하는 존재감, 그것이 당신이 남긴 흔적입니다.",
+      traits:["카리스마","자신감","위엄","야망"],
+      stats:{leader:85, free:30, charisma:95, wisdom:75, courage:65}
+    },
+    viking: {
+      name:"바이킹 전사", icon:"icon-viking",
+      colors:["#7a8ba0","#2e3b4e"],
+      desc:"당신은 전생에 거친 북해를 가로지르던 바이킹 전사였을 가능성이 높아요. 안전한 육지보다 미지의 바다를 택했고, 두려움보다 호기심이 언제나 더 컸던 사람이었죠. 정해진 규칙에 얽매이기보다 스스로 개척한 길을 믿었고, 그 대담함으로 동료들의 신뢰를 얻었어요. 거칠어 보이는 겉모습과 달리, 한번 곁을 내준 사람에게는 누구보다 의리 있는 존재였답니다. 지금의 당신도 새로운 도전 앞에서 남들보다 먼저 발을 내딛는 사람일 거예요.",
+      tagline:"두려움보다 호기심이 이기는 사람, 그것이 당신입니다.",
+      traits:["용맹함","대담함","자유로움","강한 생존력"],
+      stats:{leader:65, free:85, charisma:60, wisdom:45, courage:95}
+    },
+    wizard: {
+      name:"신비로운 마법사", icon:"icon-wizard",
+      colors:["#6a53a8","#241a44"],
+      desc:"당신은 전생에 조용히 세상의 이치를 탐구하던 신비로운 마법사였을 가능성이 높아요. 남들이 보지 못하는 것을 꿰뚫어보는 눈을 가졌고, 화려함보다는 진리에 가까워지는 것에 삶의 의미를 두었죠. 말수는 적었지만 한마디를 하면 주변 사람들이 귀를 기울일 만큼 깊은 통찰을 지니고 있었어요. 홀로 있는 시간을 두려워하지 않았고, 오히려 그 고요함 속에서 답을 찾는 사람이었답니다. 지금도 당신 안에는 남들보다 한 발 더 깊이 들여다보는 지혜가 자리하고 있을 거예요.",
+      tagline:"침묵 속에서 답을 찾는 사람, 그것이 당신입니다.",
+      traits:["통찰력","지적 호기심","침착함","신비로움"],
+      stats:{leader:55, free:60, charisma:65, wisdom:98, courage:50}
+    },
+    gypsy: {
+      name:"방랑하는 집시 예술가", icon:"icon-gypsy",
+      colors:["#c2578a","#c2703a"],
+      desc:"당신은 전생에 정해진 곳 없이 세상을 떠돌던 집시 예술가였을 가능성이 높아요. 하나의 마을에 머물기보다 새로운 풍경과 사람들 속에서 영감을 얻는 삶을 살았죠. 노래와 그림, 춤으로 감정을 표현했고, 그 순간의 감정에 누구보다 솔직했던 사람이었어요. 남들이 정해놓은 틀에 맞추기보다, 자신만의 리듬으로 살아가는 것을 선택했답니다. 지금의 당신도 형식보다 감성을, 안정보다 자유를 더 중요하게 여기는 사람일 거예요.",
+      tagline:"삶을 예술처럼 사는 사람, 그것이 당신입니다.",
+      traits:["자유로움","감성적","즉흥적","개성 넘침"],
+      stats:{leader:40, free:95, charisma:75, wisdom:60, courage:55}
+    },
+    samurai: {
+      name:"절제된 사무라이", icon:"icon-samurai",
+      colors:["#9c3b3b","#232323"],
+      desc:"당신은 전생에 명예와 원칙을 목숨보다 소중히 여기던 사무라이였을 가능성이 높아요. 한번 정한 길은 어떤 상황에서도 끝까지 지켜내는 단단한 신념을 가진 사람이었죠. 겉으로는 냉정하고 절제된 모습이었지만, 그 안에는 누구보다 뜨거운 충심과 의리가 자리하고 있었어요. 쉬운 길보다 옳은 길을 택했고, 그 선택에 후회를 남기지 않았답니다. 지금의 당신도 원칙 앞에서는 타협하지 않는, 단단한 중심을 가진 사람일 거예요.",
+      tagline:"흔들리지 않는 신념을 가진 사람, 그것이 당신입니다.",
+      traits:["절제력","명예","신념","단단함"],
+      stats:{leader:70, free:35, charisma:70, wisdom:80, courage:90}
+    },
+    pirate: {
+      name:"자유로운 해적 선장", icon:"icon-pirate",
+      colors:["#c9a227","#1b3350"],
+      desc:"당신은 전생에 자신만의 신념을 따라 바다를 누비던 자유로운 해적 선장이었을 가능성이 높아요. 규칙보다 본인의 직감과 배짱을 믿었고, 위기의 순간에도 여유와 유머를 잃지 않는 리더였죠. 선원들은 당신의 카리스마와 임기응변에 기꺼이 목숨을 맡길 만큼 신뢰를 보냈어요. 정해진 항로보다 미지의 바다를 택하는 것에서 진짜 자유를 느꼈던 사람이었답니다. 지금의 당신도 틀에 갇히기보다 자신만의 방식으로 삶을 개척하는 사람일 거예요.",
+      tagline:"자유를 위해서라면 위험도 감수하는 사람, 그것이 당신입니다.",
+      traits:["대담함","리더십","임기응변","자유분방함"],
+      stats:{leader:80, free:90, charisma:75, wisdom:55, courage:85}
+    },
+    mermaid: {
+      name:"신비의 인어(요정)", icon:"icon-mermaid",
+      colors:["#3fa8a0","#2a5f8a"],
+      desc:"당신은 전생에 인간 세상과는 다른 신비로운 바다 속 존재, 인어(요정)였을 가능성이 높아요. 사람들의 눈에 보이지 않는 감정의 결까지 알아채는 섬세한 직관을 지니고 있었죠. 화려하게 나서기보다 조용히 존재감을 드러내는 매력으로 사람들의 마음을 끌었어요. 낯선 세계와 인간 세상 그 사이 어딘가에서, 늘 자신만의 신비로움을 간직하고 살았답니다. 지금의 당신도 말하지 않아도 느껴지는, 은은하지만 강한 매력을 지닌 사람일 거예요.",
+      tagline:"설명할 수 없는 매력을 가진 사람, 그것이 당신입니다.",
+      traits:["직관력","섬세함","신비로운 매력","감수성"],
+      stats:{leader:45, free:80, charisma:85, wisdom:70, courage:50}
+    },
+    shaman: {
+      name:"인디언 부족의 주술사", icon:"icon-shaman",
+      colors:["#7d9457","#4a3423"],
+      desc:"당신은 전생에 자연과 영혼의 목소리에 귀 기울이며 부족을 이끌던 주술사였을 가능성이 높아요. 눈에 보이지 않는 것들의 흐름을 읽어내고, 그 지혜로 공동체의 중심을 잡아주는 존재였죠. 힘으로 이끌기보다 조화와 균형으로 사람들의 신뢰를 얻는 쪽을 택했어요. 자연과 사람 사이, 보이는 것과 보이지 않는 것 사이를 잇는 다리 같은 삶을 살았답니다. 지금의 당신도 주변 사람들에게 묘한 안정감과 신뢰를 주는 존재일 거예요.",
+      tagline:"보이지 않는 것을 보는 사람, 그것이 당신입니다.",
+      traits:["통찰력","공동체 의식","온화함","신성한 기운"],
+      stats:{leader:75, free:65, charisma:60, wisdom:85, courage:60}
+    },
+    monk: {
+      name:"고요한 수도승", icon:"icon-monk",
+      colors:["#c98a3f","#3a3a3a"],
+      desc:"당신은 전생에 세속을 떠나 침묵과 명상 속에서 진리를 구하던 수도승이었을 가능성이 높아요. 많은 것을 가지려 하기보다 마음을 비우는 법을 먼저 배운 사람이었죠. 흔들리는 세상 속에서도 스스로 중심을 지키는 평정심을 지니고 있었어요. 화려한 것보다 단순하고 고요한 것에서 진짜 행복을 찾았던 사람이었답니다. 지금의 당신도 소란스러운 순간에 오히려 더 차분해지는, 흔들리지 않는 마음을 가진 사람일 거예요.",
+      tagline:"고요함 속에서 강한 사람, 그것이 당신입니다.",
+      traits:["평정심","절제","통찰","자비"],
+      stats:{leader:30, free:55, charisma:45, wisdom:90, courage:60}
+    },
+    merchant: {
+      name:"실크로드의 대상인", icon:"icon-merchant",
+      colors:["#c98a4f","#7a4a24"],
+      desc:"당신은 전생에 여러 나라를 오가며 사람과 물건을 이었던 실크로드의 대상인이었을 가능성이 높아요. 낯선 사람과도 금세 신뢰를 쌓는 사교성과, 상황을 읽는 예리한 감각을 함께 지니고 있었죠. 위기 속에서도 기회를 포착하는 유연함으로 늘 새로운 길을 열어갔어요. 하나의 장소나 방식에 머무르기보다, 변화하는 흐름에 올라타는 것을 즐기는 사람이었답니다. 지금의 당신도 어디서든 관계를 만들고 기회를 만들어내는 사람일 거예요.",
+      tagline:"어디서든 살아남는 사람, 그것이 당신입니다.",
+      traits:["사교성","협상력","기회포착","융통성"],
+      stats:{leader:60, free:75, charisma:80, wisdom:65, courage:55}
+    },
+    noble: {
+      name:"사교계의 우아한 귀족", icon:"icon-noble",
+      colors:["#1f3a5f","#c9a227"],
+      desc:"당신은 전생에 격식과 예절을 중시하며 사교계를 수놓던 우아한 귀족이었을 가능성이 높아요. 화려한 모임 속에서도 자신만의 확고한 취향과 자존심을 잃지 않는 사람이었죠. 우아한 매너 뒤에는 남들이 쉽게 흔들 수 없는 단단한 자기 기준이 자리하고 있었어요. 겉치레보다 품격을, 유행보다 자신만의 스타일을 더 중요하게 여겼던 사람이었답니다. 지금의 당신도 어떤 자리에서든 은은하게 빛나는 존재감을 지닌 사람일 거예요.",
+      tagline:"자신만의 격을 지키는 사람, 그것이 당신입니다.",
+      traits:["우아함","품격","자존심","세련됨"],
+      stats:{leader:55, free:35, charisma:88, wisdom:65, courage:45}
+    },
+    gumiho: {
+      name:"천 년을 산 구미호", icon:"icon-gumiho",
+      colors:["#d9622a","#f2c14e"],
+      desc:"당신은 전생에 인간의 모습으로 둔갑해 세상을 관찰하던 구미호였을 가능성이 높아요. 누구보다 아름답고 매혹적인 모습으로 사람들의 마음을 단숨에 사로잡았지만, 그 이면에는 수백 년을 살아온 자만이 가질 수 있는 깊은 지혜와 고독이 자리하고 있었죠. 사람들 사이에 섞여 살면서도 늘 자신만의 비밀과 정체를 지켜야 했던 존재였어요. 그럼에도 한번 마음을 준 상대에게는 누구보다 깊고 진한 애정을 쏟는 사람이었답니다. 지금의 당신도 신비로운 매력 뒤에 아무도 모르는 깊은 속마음을 감추고 있을 거예요.",
+      tagline:"천 년의 매력을 가진 사람, 그것이 당신입니다.",
+      traits:["매혹적","영리함","신비로움","깊은 고독"],
+      stats:{leader:50, free:70, charisma:92, wisdom:80, courage:60}
+    },
+    dokkaebi: {
+      name:"짓궂은 도깨비", icon:"icon-dokkaebi",
+      colors:["#2f9e8f","#e0793a"],
+      desc:"당신은 전생에 짓궂지만 정 많은 도깨비였을 가능성이 높아요. 사람을 놀리고 장난치는 걸 좋아했지만, 진짜 어려움에 처한 사람은 그냥 지나치지 못하는 따뜻한 마음을 가지고 있었죠. 틀에 박힌 규칙보다는 자유분방한 방식으로 세상을 즐기며 살았고, 그 유쾌함 덕분에 어디서든 사람들의 사랑을 받았어요. 겉으로는 장난꾸러기 같아도, 은근히 의리 있고 뒤끝 없는 성격이었답니다. 지금의 당신도 유쾌함 속에 진심을 감춘, 은근히 정 많은 사람일 거예요.",
+      tagline:"장난스럽지만 진심인 사람, 그것이 당신입니다.",
+      traits:["유쾌함","자유분방","의리","반전 매력"],
+      stats:{leader:45, free:88, charisma:78, wisdom:55, courage:80}
+    },
+    phoenix: {
+      name:"다시 타오르는 불사조", icon:"icon-phoenix",
+      colors:["#e0622a","#f2b53a"],
+      desc:"당신은 전생에 재 속에서 다시 태어나는 불사조였을 가능성이 높아요. 아무리 큰 시련이 닥쳐도 결국은 다시 일어서는 강인한 생명력을 지니고 있었죠. 화려하게 타오르는 불꽃처럼 존재감이 강렬했고, 위기 앞에서 오히려 더 빛나는 사람이었어요. 끝이라고 생각한 순간에도 당신에게는 늘 새로운 시작이 기다리고 있었답니다. 지금의 당신도 넘어져도 결국 다시 일어나는, 꺾이지 않는 사람일 거예요.",
+      tagline:"몇 번을 넘어져도 다시 타오르는 사람, 그것이 당신입니다.",
+      traits:["강인함","재기","열정","강렬한 존재감"],
+      stats:{leader:60, free:70, charisma:85, wisdom:60, courage:98}
+    },
+    dragon: {
+      name:"하늘을 다스리는 용", icon:"icon-dragon",
+      colors:["#1f6b4a","#c9a227"],
+      desc:"당신은 전생에 하늘과 바다를 다스리던 용이었을 가능성이 높아요. 존재만으로도 사람들이 경외심을 가질 만큼 압도적인 기운을 지니고 있었죠. 쉽게 곁을 내주지 않았지만, 한번 내린 결정에는 강한 확신과 위엄이 담겨 있었어요. 홀로 있는 시간이 많았지만 외로움보다는 자신만의 세계를 다스리는 것에 익숙한 존재였답니다. 지금의 당신도 남들이 함부로 대하지 못하는 묵직한 존재감을 지닌 사람일 거예요.",
+      tagline:"존재만으로 위엄을 주는 사람, 그것이 당신입니다.",
+      traits:["위엄","강인함","카리스마","묵직함"],
+      stats:{leader:88, free:55, charisma:82, wisdom:78, courage:92}
+    }
+  };
+
+  var STAT_LABELS = {
+    leader:"리더십", free:"자유로움", charisma:"카리스마", wisdom:"지혜", courage:"용기"
+  };
+  var STAT_ORDER = ["leader","free","charisma","wisdom","courage"];
+
+  var QUESTIONS = [
+    {
+      q:"눈을 뜨니 낯선 세계였다. 가장 먼저 향하는 곳은?",
+      options:[
+        {t:"사람들을 이끌 수 있는 마을의 중심으로", c:"king"},
+        {t:"이 세계를 지배하는 자가 있는 궁전으로", c:"pharaoh"},
+        {t:"가장 거칠고 위험해 보이는 변경으로", c:"viking"},
+        {t:"지식이 잠들어 있을 법한 탑이나 서고로", c:"wizard"},
+        {t:"정해진 목적지 없이 발길 닿는 대로", c:"gypsy"}
+      ]
+    },
+    {
+      q:"운명의 존재가 나타나 선물을 하나 건넨다. 무엇을 받을까?",
+      options:[
+        {t:"흔들리지 않는 한 자루의 검", c:"samurai"},
+        {t:"어디로든 갈 수 있는 배 한 척", c:"pirate"},
+        {t:"마음을 꿰뚫어 보는 눈", c:"mermaid"},
+        {t:"자연과 소통할 수 있는 힘", c:"shaman"},
+        {t:"무엇에도 흔들리지 않는 평온한 마음", c:"monk"}
+      ]
+    },
+    {
+      q:"함께 여행할 동행자를 고른다면?",
+      options:[
+        {t:"어디서든 살아남는 법을 아는 상인", c:"merchant"},
+        {t:"품위 있고 믿음직한 귀족", c:"noble"},
+        {t:"신비롭고 영리한 정체불명의 존재", c:"gumiho"},
+        {t:"유쾌하고 장난기 많은 이상한 녀석", c:"dokkaebi"},
+        {t:"몇 번이고 다시 일어나는 불사조", c:"phoenix"}
+      ]
+    },
+    {
+      q:"가장 가지고 싶은 능력은?",
+      options:[
+        {t:"존재만으로 상대를 압도하는 위압감", c:"dragon"},
+        {t:"사람들을 하나로 모으는 리더십", c:"king"},
+        {t:"모두가 우러러보는 절대적인 권위", c:"pharaoh"},
+        {t:"어떤 상황에도 굴하지 않는 용맹함", c:"viking"},
+        {t:"세상의 이치를 꿰뚫어보는 통찰력", c:"wizard"}
+      ]
+    },
+    {
+      q:"적이 눈앞에 나타났다! 당신의 선택은?",
+      options:[
+        {t:"굳이 맞서지 않고 유유히 피한다", c:"gypsy"},
+        {t:"정면으로 당당히 맞선다", c:"samurai"},
+        {t:"여유롭게 웃으며 상황을 즐긴다", c:"pirate"},
+        {t:"침착하게 상대의 약점을 파악한다", c:"mermaid"},
+        {t:"자연의 힘을 빌려 조용히 대응한다", c:"shaman"}
+      ]
+    },
+    {
+      q:"당신을 상징하는 색은?",
+      options:[
+        {t:"차분한 무채색", c:"monk"},
+        {t:"풍요로운 황금빛", c:"merchant"},
+        {t:"고귀한 남보라색", c:"noble"},
+        {t:"매혹적인 붉은빛", c:"gumiho"},
+        {t:"장난스러운 초록빛", c:"dokkaebi"}
+      ]
+    },
+    {
+      q:"힘을 위해 전설 속 존재와 계약할 수 있다면, 어떤 존재와 계약할까?",
+      options:[
+        {t:"죽어도 다시 살아나는 불사의 존재", c:"phoenix"},
+        {t:"하늘과 바다를 다스리는 압도적인 존재", c:"dragon"},
+        {t:"나라 전체를 다스렸던 위대한 통치자의 영혼", c:"king"},
+        {t:"영원한 권력을 약속받은 고대의 지배자", c:"pharaoh"},
+        {t:"죽음도 두려워하지 않는 전쟁의 화신", c:"viking"}
+      ]
+    },
+    {
+      q:"만약 그곳에 정착한다면, 가장 끌리는 장소는?",
+      options:[
+        {t:"고서와 마법진으로 가득한 탑", c:"wizard"},
+        {t:"매일 풍경이 바뀌는 방랑의 길", c:"gypsy"},
+        {t:"검을 수련할 수 있는 고요한 도장", c:"samurai"},
+        {t:"파도가 넘실대는 자유로운 바다", c:"pirate"},
+        {t:"인간의 손이 닿지 않는 신비로운 심해", c:"mermaid"}
+      ]
+    },
+    {
+      q:"신이 당신에게 단 하나의 기억만 현생으로 가져갈 수 있다고 말한다면?",
+      options:[
+        {t:"자연과 하나였던 순간의 평화로움", c:"shaman"},
+        {t:"모든 것을 내려놓았던 깨달음의 순간", c:"monk"},
+        {t:"누군가와 나눴던 진심 어린 신뢰", c:"merchant"},
+        {t:"홀로 지켜냈던 자존심과 품위", c:"noble"},
+        {t:"누군가를 온전히 사랑했던 기억", c:"gumiho"}
+      ]
+    },
+    {
+      q:"마지막 문 앞에 섰다. 어떤 문을 열까?",
+      options:[
+        {t:"웃음소리가 새어 나오는 장난스러운 문", c:"dokkaebi"},
+        {t:"뜨거운 불꽃이 일렁이는 문", c:"phoenix"},
+        {t:"거대한 존재감이 느껴지는 육중한 문", c:"dragon"},
+        {t:"수많은 이들이 지나간 흔적이 남은 문", c:"king"},
+        {t:"황금빛으로 빛나는 화려한 문", c:"pharaoh"}
+      ]
+    }
+  ];
+
+  var state = { qIndex:0, scores:{}, currentLife:null };
+
+  var pageIntro = document.getElementById('page-intro');
+  var pageQuiz = document.getElementById('page-quiz');
+  var pageResult = document.getElementById('page-result');
+  var btnStart = document.getElementById('btn-start');
+  var qcountEl = document.getElementById('qcount');
+  var progressEl = document.getElementById('progress');
+  var questionTextEl = document.getElementById('question-text');
+  var optionsListEl = document.getElementById('options-list');
+  var resultIconUse = document.getElementById('result-icon-use');
+  var resultName = document.getElementById('result-name');
+  var resultDesc = document.getElementById('result-desc');
+  var resultTagline = document.getElementById('result-tagline');
+  var resultTraits = document.getElementById('result-traits');
+  var resultStats = document.getElementById('result-stats');
+  var resultCard = document.getElementById('result-card');
+  var compatIconUse = document.getElementById('compat-icon-use');
+  var compatName = document.getElementById('compat-name');
+  var btnRestart = document.getElementById('btn-restart');
+  var btnShare = document.getElementById('btn-share');
+  var toastEl = document.getElementById('toast');
+  var OPT_LETTERS = ["A","B","C","D","E"];
+  var toastTimer = null;
+
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2400);
+  }
+
+  function showPage(page){
+    [pageIntro, pageQuiz, pageResult].forEach(function(p){ p.classList.remove('active'); });
+    page.classList.add('active');
+  }
+
+  function renderProgress(){
+    qcountEl.textContent = (state.qIndex+1) + " / " + QUESTIONS.length;
+    progressEl.innerHTML = "";
+    QUESTIONS.forEach(function(_, i){
+      var d = document.createElement('div');
+      d.className = "dot" + (i < state.qIndex ? " done" : (i === state.qIndex ? " current" : ""));
+      progressEl.appendChild(d);
+    });
+  }
+
+  function renderQuestion(){
+    renderProgress();
+    var q = QUESTIONS[state.qIndex];
+    questionTextEl.textContent = q.q;
+    optionsListEl.innerHTML = "";
+    q.options.forEach(function(opt, idx){
+      var btn = document.createElement('div');
+      btn.className = "option";
+      btn.setAttribute('role', 'button');
+      btn.setAttribute('tabindex', '0');
+      var badge = document.createElement('span');
+      badge.className = "opt-badge";
+      badge.textContent = OPT_LETTERS[idx];
+      var label = document.createElement('span');
+      label.textContent = opt.t;
+      btn.appendChild(badge);
+      btn.appendChild(label);
+      function select(){
+        state.scores[opt.c] += 1;
+        state.qIndex++;
+        if(state.qIndex < QUESTIONS.length){ renderQuestion(); }
+        else { showResult(); }
+      }
+      btn.addEventListener('click', select);
+      btn.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.key === ' '){
+          e.preventDefault();
+          select();
+        }
+      });
+      optionsListEl.appendChild(btn);
+    });
+  }
+
+  function rankLives(){
+    var keys = Object.keys(LIVES);
+    for(var i=keys.length-1; i>0; i--){
+      var j = Math.floor(Math.random() * (i+1));
+      var tmp = keys[i]; keys[i] = keys[j]; keys[j] = tmp;
+    }
+    var ranked = keys.map(function(key){
+      return { key:key, sim: state.scores[key] || 0 };
+    });
+    ranked.sort(function(a,b){ return b.sim - a.sim; });
+    return ranked;
+  }
+
+  function showResult(){
+    var ranked = rankLives();
+    var key = ranked[0].key;
+    var compatKey = ranked[1].key;
+    var life = LIVES[key];
+    var compatLife = LIVES[compatKey];
+    state.currentLife = life;
+
+    resultCard.style.setProperty('--accent1', life.colors[0]);
+    resultCard.style.setProperty('--accent2', life.colors[1]);
+    resultIconUse.setAttribute('href', '#' + life.icon);
+
+    resultName.textContent = life.name;
+    resultDesc.textContent = life.desc;
+    resultTagline.textContent = "“" + life.tagline + "”";
+
+    compatIconUse.setAttribute('href', '#' + compatLife.icon);
+    compatName.textContent = compatLife.name;
+
+    resultTraits.innerHTML = "";
+    life.traits.forEach(function(t){
+      var span = document.createElement('span');
+      span.className = "trait";
+      span.textContent = t;
+      resultTraits.appendChild(span);
+    });
+
+    resultStats.innerHTML = "";
+    var fills = [];
+    STAT_ORDER.forEach(function(k){
+      var val = life.stats[k];
+      var row = document.createElement('div');
+      row.className = "stat-row";
+
+      var label = document.createElement('div');
+      label.className = "stat-label";
+      label.textContent = STAT_LABELS[k];
+
+      var track = document.createElement('div');
+      track.className = "stat-track";
+      var fill = document.createElement('div');
+      fill.className = "stat-fill";
+      track.appendChild(fill);
+
+      var value = document.createElement('div');
+      value.className = "stat-value";
+      value.textContent = val;
+
+      row.appendChild(label);
+      row.appendChild(track);
+      row.appendChild(value);
+      resultStats.appendChild(row);
+
+      fills.push({el:fill, val:val});
+    });
+
+    showPage(pageResult);
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        fills.forEach(function(f){ f.el.style.width = f.val + "%"; });
+      }, 50);
+    });
+  }
+
+  btnStart.addEventListener('click', function(){
+    state.qIndex = 0;
+    state.scores = {};
+    Object.keys(LIVES).forEach(function(k){ state.scores[k] = 0; });
+    showPage(pageQuiz);
+    renderQuestion();
+  });
+
+  btnRestart.addEventListener('click', function(){
+    showPage(pageIntro);
+  });
+
+  btnShare.addEventListener('click', function(){
+    var life = state.currentLife;
+    if(!life) return;
+    var text = "나의 전생은 '" + life.name + "'\n\"" + life.tagline + "\"\n\n너의 전생도 확인해봐 →";
+    var url = location.href;
+    if(navigator.share){
+      navigator.share({ title:"전생 테스트", text:text, url:url }).catch(function(){});
+    } else if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text + " " + url).then(function(){
+        showToast("결과가 복사됐어요! 친구에게 붙여넣어보세요.");
+      }).catch(function(){
+        showToast("복사에 실패했어요. 스크린샷으로 공유해보세요!");
+      });
+    } else {
+      showToast("스크린샷으로 친구에게 공유해보세요!");
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
