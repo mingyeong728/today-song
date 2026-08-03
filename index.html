@@ -11,28 +11,31 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --gold:#c9a227;
-    --gold-dark:#a9841f;
-    --plum:#4a2f6b;
-    --ink:#241c38;
-    --bg1:#140b26;
-    --bg2:#2a1852;
-    --card:#fdfaf3;
-    --sub:#8d7fa3;
-    --accent1:#a9841f;
-    --accent2:#4a2f6b;
+    --void:#0a0713;
+    --void2:#180f2b;
+    --panel:rgba(26,18,42,0.6);
+    --panel-solid:#1c1430;
+    --ember:#e2703a;
+    --ember-bright:#ffb057;
+    --gold-thread:#caa15a;
+    --ink:#f4ecdd;
+    --sub:#a495b8;
+    --border-soft:rgba(255,255,255,0.09);
+    --accent1:#e2703a;
+    --accent2:#caa15a;
   }
   *{box-sizing:border-box;}
   body{
     margin:0;
     font-family:'Noto Sans KR','Malgun Gothic',sans-serif;
     background:
-      radial-gradient(circle at 15% 20%, rgba(255,255,255,0.06) 0, transparent 3%),
-      radial-gradient(circle at 80% 15%, rgba(255,255,255,0.08) 0, transparent 2%),
-      radial-gradient(circle at 60% 70%, rgba(255,255,255,0.05) 0, transparent 2%),
-      radial-gradient(circle at 30% 85%, rgba(255,255,255,0.07) 0, transparent 2%),
-      radial-gradient(circle at 90% 60%, rgba(255,255,255,0.05) 0, transparent 2%),
-      radial-gradient(circle at top, var(--bg2), var(--bg1));
+      radial-gradient(circle at 50% 8%, rgba(226,112,58,0.16) 0%, transparent 42%),
+      radial-gradient(circle at 12% 18%, rgba(255,255,255,0.05) 0, transparent 2%),
+      radial-gradient(circle at 85% 12%, rgba(255,255,255,0.06) 0, transparent 2%),
+      radial-gradient(circle at 75% 78%, rgba(255,255,255,0.045) 0, transparent 2%),
+      radial-gradient(circle at 20% 82%, rgba(255,255,255,0.05) 0, transparent 2%),
+      radial-gradient(circle at 92% 55%, rgba(255,255,255,0.04) 0, transparent 2%),
+      radial-gradient(circle at top, var(--void2), var(--void) 70%);
     min-height:100vh;
     display:flex;
     align-items:center;
@@ -43,24 +46,27 @@
   .app{ width:100%; max-width:460px; }
   .card{
     position:relative;
-    background:var(--card);
-    border-radius:22px;
+    background:var(--panel);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    border-radius:26px;
     padding:40px 30px 34px;
-    box-shadow:0 24px 60px rgba(0,0,0,0.45);
+    box-shadow:0 30px 80px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.05);
     text-align:center;
-    animation:pop .35s ease;
+    animation:pop .4s cubic-bezier(.2,.8,.3,1);
     overflow:hidden;
-    border:1px solid rgba(0,0,0,0.04);
+    border:1px solid var(--border-soft);
+    color:var(--ink);
   }
   .card::before{
     content:"";
     position:absolute;
     top:0; left:0; right:0;
-    height:4px;
+    height:3px;
     background:linear-gradient(90deg, var(--accent1), var(--accent2));
   }
   @keyframes pop{
-    from{opacity:0; transform:translateY(12px) scale(.98);}
+    from{opacity:0; transform:translateY(16px) scale(.97);}
     to{opacity:1; transform:translateY(0) scale(1);}
   }
   .page{display:none;}
@@ -68,9 +74,11 @@
 
   h1{
     font-family:'Noto Serif KR', serif;
-    font-size:26px; margin:0 0 10px; color:var(--plum); letter-spacing:0.5px;
+    font-size:27px; margin:0 0 12px; color:var(--ink); letter-spacing:0.2px;
+    text-wrap:balance;
+    text-shadow:0 0 30px rgba(226,112,58,0.35);
   }
-  .subtitle{ color:var(--sub); font-size:14px; margin-bottom:28px; line-height:1.7; }
+  .subtitle{ color:var(--sub); font-size:14.5px; margin-bottom:30px; line-height:1.7; text-wrap:balance; }
 
   .icon-svg{
     fill:none;
@@ -79,22 +87,55 @@
     stroke-linecap:round;
     stroke-linejoin:round;
   }
-  .icon-svg.small{ width:15px; height:15px; color:var(--gold-dark); flex:none; }
+  .icon-svg.small{ width:15px; height:15px; color:var(--gold-thread); flex:none; }
 
-  .intro-badge{
-    width:104px; height:104px;
-    margin:0 auto 16px;
-    border-radius:50%;
-    display:flex; align-items:center; justify-content:center;
-    background:radial-gradient(circle at 35% 30%, #f2edf9, #e2d7f2 65%, #cdb9e6);
-    box-shadow:inset 0 0 0 1px rgba(74,47,107,0.15), 0 10px 24px rgba(74,47,107,0.2);
+  /* Portal hero */
+  .portal-wrap{
+    position:relative;
+    width:184px; height:184px;
+    margin:4px auto 22px;
   }
-  .intro-badge .icon-svg{ width:48px; height:48px; color:var(--plum); }
+  .portal-ring{
+    position:absolute; inset:0;
+    border-radius:50%;
+    background:conic-gradient(from 0deg, var(--ember), var(--gold-thread), transparent 55%, var(--ember));
+    -webkit-mask:radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 5px));
+            mask:radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 5px));
+    animation:spin 9s linear infinite;
+    opacity:0.9;
+  }
+  .portal-core{
+    position:absolute;
+    top:14px; left:14px; right:14px; bottom:14px;
+    border-radius:50%;
+    background:radial-gradient(circle at 38% 32%, #2c1f45, #150c26 68%);
+    box-shadow:inset 0 0 30px rgba(226,112,58,0.25), 0 0 40px rgba(226,112,58,0.25);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .portal-core .icon-svg{ width:52px; height:52px; color:var(--ember-bright); filter:drop-shadow(0 0 10px rgba(255,176,87,0.6)); }
+  .teaser-ring{ position:absolute; inset:0; }
+  .teaser-icon{
+    position:absolute; top:50%; left:50%;
+    width:28px; height:28px;
+    margin:-14px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.04);
+    border:1px solid var(--border-soft);
+    display:flex; align-items:center; justify-content:center;
+    transform:rotate(var(--a)) translateY(-112px) rotate(calc(-1 * var(--a)));
+    color:var(--gold-thread);
+    opacity:0.55;
+  }
+  .teaser-icon .icon-svg{ width:15px; height:15px; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce){
+    .portal-ring{ animation:none; }
+  }
 
   button{
     border:none;
     border-radius:999px;
-    padding:14px 30px;
+    padding:15px 30px;
     font-size:15px;
     font-weight:700;
     font-family:inherit;
@@ -102,27 +143,27 @@
     transition:transform .15s ease, box-shadow .15s ease;
   }
   .btn-primary{
-    background:linear-gradient(135deg, var(--gold-dark), var(--plum));
-    color:#fff;
-    box-shadow:0 10px 22px rgba(74,47,107,0.3);
+    background:linear-gradient(135deg, var(--ember), var(--ember-bright));
+    color:#2a1206;
+    box-shadow:0 12px 26px rgba(226,112,58,0.35);
   }
   .btn-primary:hover{ transform:translateY(-2px) scale(1.02); }
   .hint{ font-size:12px; color:var(--sub); margin-top:16px; }
 
   /* Quiz */
   .progress{ display:flex; gap:5px; justify-content:center; margin-bottom:22px; flex-wrap:wrap; }
-  .dot{ width:24px; height:5px; border-radius:3px; background:#e9e2f2; transition:background .2s ease;}
-  .dot.done{ background:var(--gold-dark); }
-  .dot.current{ background:var(--plum); }
+  .dot{ width:22px; height:5px; border-radius:3px; background:rgba(255,255,255,0.12); transition:background .2s ease;}
+  .dot.done{ background:var(--gold-thread); }
+  .dot.current{ background:var(--ember); }
   .qcount{ font-size:12px; color:var(--sub); margin-bottom:10px; font-weight:700; letter-spacing:1px; }
-  .question{ font-family:'Noto Serif KR', serif; font-size:19px; font-weight:700; margin-bottom:20px; line-height:1.5; color:var(--ink); }
+  .question{ font-family:'Noto Serif KR', serif; font-size:19px; font-weight:700; margin-bottom:20px; line-height:1.5; color:var(--ink); text-wrap:balance; }
   .options{ display:flex; flex-direction:column; gap:10px; }
   .option{
     display:flex;
     align-items:center;
     gap:12px;
-    background:#faf8f2;
-    border:1px solid #ece4d8;
+    background:rgba(255,255,255,0.035);
+    border:1px solid var(--border-soft);
     border-radius:14px;
     padding:13px 16px;
     text-align:left;
@@ -132,29 +173,29 @@
     transition:.15s ease;
   }
   .option:hover{
-    border-color:var(--gold-dark);
-    background:#fbf3e2;
+    border-color:var(--ember);
+    background:rgba(226,112,58,0.14);
     transform:translateX(2px);
   }
   .option:focus-visible{
-    outline:2px solid var(--plum);
+    outline:2px solid var(--ember-bright);
     outline-offset:2px;
-    border-color:var(--gold-dark);
-    background:#fbf3e2;
+    border-color:var(--ember);
+    background:rgba(226,112,58,0.14);
   }
   .opt-badge{
     flex:none;
     width:24px; height:24px;
     border-radius:50%;
-    background:#ece4d8;
-    color:var(--plum);
+    background:rgba(255,255,255,0.08);
+    color:var(--ink);
     font-size:12px;
     font-weight:800;
     display:flex; align-items:center; justify-content:center;
   }
   .option:hover .opt-badge{
-    background:var(--gold-dark);
-    color:#fff;
+    background:var(--ember);
+    color:#2a1206;
   }
 
   /* Result */
@@ -166,33 +207,34 @@
     background:
       radial-gradient(circle at 32% 28%, rgba(255,255,255,0.35), rgba(255,255,255,0) 55%),
       linear-gradient(135deg, var(--accent1), var(--accent2));
-    box-shadow:0 0 0 5px rgba(0,0,0,0.04), 0 14px 28px rgba(0,0,0,0.22);
+    box-shadow:0 0 0 5px rgba(255,255,255,0.04), 0 0 40px color-mix(in srgb, var(--accent1) 40%, transparent), 0 14px 28px rgba(0,0,0,0.35);
   }
   .result-badge .icon-svg{
     width:58px; height:58px;
     color:#fdfaf3;
-    filter:drop-shadow(0 2px 2px rgba(0,0,0,0.25));
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,0.35));
   }
   .result-title{ font-size:12.5px; color:var(--sub); margin-bottom:4px; letter-spacing:1px; }
-  .result-name{ font-family:'Noto Serif KR', serif; font-size:24px; font-weight:700; margin-bottom:20px; color:var(--accent2); }
+  .result-name{ font-family:'Noto Serif KR', serif; font-size:24px; font-weight:700; margin-bottom:20px; color:var(--ember-bright); text-wrap:balance; }
   .result-section{
     text-align:left;
-    background:#faf7f0;
+    background:rgba(255,255,255,0.04);
     border-radius:16px;
     padding:16px 18px;
     margin-bottom:12px;
-    border:1px solid rgba(0,0,0,0.03);
+    border:1px solid var(--border-soft);
   }
   .result-section h3{
-    font-size:13px; color:var(--gold-dark); margin:0 0 10px;
+    font-size:13px; color:var(--gold-thread); margin:0 0 10px;
     display:flex; align-items:center; gap:7px;
     text-transform:uppercase; letter-spacing:0.5px;
   }
   .result-section p{ margin:0; font-size:14px; line-height:1.7; color:var(--ink); }
   .traits{ display:flex; flex-wrap:wrap; gap:8px; margin-top:2px; }
   .trait{
-    background:#efe6f6;
-    color:var(--plum);
+    background:rgba(226,112,58,0.14);
+    color:var(--ember-bright);
+    border:1px solid rgba(226,112,58,0.25);
     font-size:12.5px;
     font-weight:700;
     padding:6px 12px;
@@ -211,7 +253,7 @@
   .stat-track{
     height:8px;
     border-radius:5px;
-    background:#e9e2f2;
+    background:rgba(255,255,255,0.08);
     overflow:hidden;
   }
   .stat-fill{
@@ -221,12 +263,12 @@
     background:linear-gradient(90deg, var(--accent1), var(--accent2));
     transition:width 1s cubic-bezier(.2,.9,.3,1);
   }
-  .stat-value{ font-size:12px; color:var(--ink); font-weight:700; text-align:right; }
+  .stat-value{ font-size:12px; color:var(--ink); font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
 
   .result-quote{
     text-align:left;
-    border-left:3px solid var(--accent1);
-    background:linear-gradient(135deg, rgba(0,0,0,0.02), transparent);
+    border-left:3px solid color-mix(in srgb, var(--accent1) 70%, white);
+    background:linear-gradient(135deg, rgba(255,255,255,0.04), transparent);
     padding:14px 16px;
     margin-bottom:12px;
     border-radius:0 12px 12px 0;
@@ -237,7 +279,7 @@
     font-size:14.5px;
     font-style:italic;
     line-height:1.6;
-    color:var(--accent2);
+    color:var(--ink);
   }
 
   .compat-row{
@@ -254,32 +296,34 @@
   }
   .compat-icon .icon-svg{ width:18px; height:18px; color:#fdfaf3; }
   .compat-text{ font-size:13.5px; color:var(--ink); line-height:1.5; }
-  .compat-text b{ color:var(--accent2); }
+  .compat-text b{ color:var(--ember-bright); }
 
   .btn-row{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:8px; }
   .btn-secondary{
-    background:#f1ece0;
-    color:var(--plum);
+    background:rgba(255,255,255,0.06);
+    color:var(--ink);
+    border:1px solid var(--border-soft);
     display:inline-flex;
     align-items:center;
     gap:6px;
   }
   .btn-secondary:hover{ transform:translateY(-2px); }
   .btn-primary.btn-share{ display:inline-flex; align-items:center; gap:6px; }
-  .btn-share .icon-svg{ width:15px; height:15px; color:#fff; }
+  .btn-share .icon-svg{ width:15px; height:15px; color:#2a1206; }
 
   .toast{
     position:fixed;
     left:50%;
     bottom:28px;
     transform:translateX(-50%) translateY(20px);
-    background:var(--ink);
-    color:#fdfaf3;
+    background:var(--panel-solid);
+    border:1px solid var(--border-soft);
+    color:var(--ink);
     font-size:13px;
     font-weight:600;
     padding:12px 20px;
     border-radius:999px;
-    box-shadow:0 10px 24px rgba(0,0,0,0.3);
+    box-shadow:0 10px 24px rgba(0,0,0,0.4);
     opacity:0;
     pointer-events:none;
     transition:opacity .25s ease, transform .25s ease;
@@ -439,10 +483,23 @@
   <!-- PAGE 1: 인트로 -->
   <div class="page active" id="page-intro">
     <div class="card">
-      <div class="intro-badge"><svg class="icon-svg"><use href="#icon-crystal"></use></svg></div>
-      <h1>전생 테스트</h1>
-      <p class="subtitle">당신의 전생을 확인해보세요!</p>
-      <button class="btn-primary" id="btn-start">테스트 시작하기</button>
+      <div class="portal-wrap">
+        <div class="portal-ring"></div>
+        <div class="teaser-ring">
+          <div class="teaser-icon" style="--a:0deg"><svg class="icon-svg"><use href="#icon-king"></use></svg></div>
+          <div class="teaser-icon" style="--a:45deg"><svg class="icon-svg"><use href="#icon-gypsy"></use></svg></div>
+          <div class="teaser-icon" style="--a:90deg"><svg class="icon-svg"><use href="#icon-dragon"></use></svg></div>
+          <div class="teaser-icon" style="--a:135deg"><svg class="icon-svg"><use href="#icon-mermaid"></use></svg></div>
+          <div class="teaser-icon" style="--a:180deg"><svg class="icon-svg"><use href="#icon-phoenix"></use></svg></div>
+          <div class="teaser-icon" style="--a:225deg"><svg class="icon-svg"><use href="#icon-gumiho"></use></svg></div>
+          <div class="teaser-icon" style="--a:270deg"><svg class="icon-svg"><use href="#icon-samurai"></use></svg></div>
+          <div class="teaser-icon" style="--a:315deg"><svg class="icon-svg"><use href="#icon-noble"></use></svg></div>
+        </div>
+        <div class="portal-core"><svg class="icon-svg"><use href="#icon-crystal"></use></svg></div>
+      </div>
+      <h1>이 문을 열면,<br>전생이 시작됩니다</h1>
+      <p class="subtitle">왕이었을까, 인어였을까, 아니면 구미호였을까.<br>질문 10개면 충분해요.</p>
+      <button class="btn-primary" id="btn-start">전생의 문 열기</button>
     </div>
   </div>
 
