@@ -43,27 +43,24 @@
     padding:24px;
     color:var(--ink);
   }
-  .app{ width:100%; max-width:460px; }
+  .app{ width:100%; max-width:420px; }
   .card{
     position:relative;
-    background:var(--panel);
+    background:
+      repeating-linear-gradient(45deg, rgba(202,161,90,0.035) 0 1px, transparent 1px 26px),
+      repeating-linear-gradient(-45deg, rgba(202,161,90,0.035) 0 1px, transparent 1px 26px),
+      var(--panel);
     backdrop-filter:blur(20px);
     -webkit-backdrop-filter:blur(20px);
-    border-radius:26px;
-    padding:40px 30px 34px;
+    border-radius:14px;
+    padding:38px 28px 32px;
     box-shadow:0 30px 80px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.05);
     text-align:center;
     animation:pop .4s cubic-bezier(.2,.8,.3,1);
-    overflow:hidden;
-    border:1px solid var(--border-soft);
+    border:1px solid var(--gold-thread);
+    outline:1px solid rgba(202,161,90,0.32);
+    outline-offset:6px;
     color:var(--ink);
-  }
-  .card::before{
-    content:"";
-    position:absolute;
-    top:0; left:0; right:0;
-    height:3px;
-    background:linear-gradient(90deg, var(--accent1), var(--accent2));
   }
   @keyframes pop{
     from{opacity:0; transform:translateY(16px) scale(.97);}
@@ -89,47 +86,41 @@
   }
   .icon-svg.small{ width:15px; height:15px; color:var(--gold-thread); flex:none; }
 
-  /* Portal hero */
-  .portal-wrap{
+  /* Sigil medallion (shared ring style for intro / result / compat) */
+  .sigil-wrap{
     position:relative;
-    width:184px; height:184px;
-    margin:4px auto 22px;
+    width:168px; height:168px;
+    margin:6px auto 24px;
   }
-  .portal-ring{
+  .sigil-ring-outer{
     position:absolute; inset:0;
     border-radius:50%;
-    background:conic-gradient(from 0deg, var(--ember), var(--gold-thread), transparent 55%, var(--ember));
-    -webkit-mask:radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 5px));
-            mask:radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 5px));
-    animation:spin 9s linear infinite;
-    opacity:0.9;
-  }
-  .portal-core{
-    position:absolute;
-    top:14px; left:14px; right:14px; bottom:14px;
-    border-radius:50%;
-    background:radial-gradient(circle at 38% 32%, #2c1f45, #150c26 68%);
-    box-shadow:inset 0 0 30px rgba(226,112,58,0.25), 0 0 40px rgba(226,112,58,0.25);
-    display:flex; align-items:center; justify-content:center;
-  }
-  .portal-core .icon-svg{ width:52px; height:52px; color:var(--ember-bright); filter:drop-shadow(0 0 10px rgba(255,176,87,0.6)); }
-  .teaser-ring{ position:absolute; inset:0; }
-  .teaser-icon{
-    position:absolute; top:50%; left:50%;
-    width:28px; height:28px;
-    margin:-14px;
-    border-radius:50%;
-    background:rgba(255,255,255,0.04);
-    border:1px solid var(--border-soft);
-    display:flex; align-items:center; justify-content:center;
-    transform:rotate(var(--a)) translateY(-112px) rotate(calc(-1 * var(--a)));
-    color:var(--gold-thread);
+    border:1px solid var(--gold-thread);
     opacity:0.55;
   }
-  .teaser-icon .icon-svg{ width:15px; height:15px; }
-  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .sigil-ring-outer::before{
+    content:"";
+    position:absolute; inset:-8px;
+    border-radius:50%;
+    border:1px solid rgba(202,161,90,0.3);
+  }
+  .sigil-core{
+    position:absolute;
+    top:10px; left:10px; right:10px; bottom:10px;
+    border-radius:50%;
+    border:2px solid var(--ember);
+    background:radial-gradient(circle at 38% 32%, #2c1f45, #150c26 70%);
+    box-shadow:inset 0 0 30px rgba(226,112,58,0.3), 0 0 46px rgba(226,112,58,0.32);
+    display:flex; align-items:center; justify-content:center;
+    animation:breathe 4.5s ease-in-out infinite;
+  }
+  .sigil-core .icon-svg{ width:60px; height:60px; color:var(--ember-bright); filter:drop-shadow(0 0 12px rgba(255,176,87,0.65)); }
+  @keyframes breathe{
+    0%,100%{ box-shadow:inset 0 0 30px rgba(226,112,58,0.28), 0 0 40px rgba(226,112,58,0.28); }
+    50%{ box-shadow:inset 0 0 34px rgba(226,112,58,0.4), 0 0 58px rgba(226,112,58,0.42); }
+  }
   @media (prefers-reduced-motion: reduce){
-    .portal-ring{ animation:none; }
+    .sigil-core{ animation:none; }
   }
 
   button{
@@ -200,19 +191,25 @@
 
   /* Result */
   .result-badge{
-    width:128px; height:128px;
-    margin:0 auto 14px;
+    position:relative;
+    width:150px; height:150px;
+    margin:6px auto 18px;
     border-radius:50%;
+    border:2px solid var(--accent1);
+    background:radial-gradient(circle at 38% 32%, color-mix(in srgb, var(--accent2) 32%, var(--panel-solid)), var(--panel-solid) 72%);
+    box-shadow:inset 0 0 26px color-mix(in srgb, var(--accent1) 30%, transparent), 0 0 50px color-mix(in srgb, var(--accent1) 42%, transparent), 0 14px 28px rgba(0,0,0,0.4);
     display:flex; align-items:center; justify-content:center;
-    background:
-      radial-gradient(circle at 32% 28%, rgba(255,255,255,0.35), rgba(255,255,255,0) 55%),
-      linear-gradient(135deg, var(--accent1), var(--accent2));
-    box-shadow:0 0 0 5px rgba(255,255,255,0.04), 0 0 40px color-mix(in srgb, var(--accent1) 40%, transparent), 0 14px 28px rgba(0,0,0,0.35);
+  }
+  .result-badge::before{
+    content:"";
+    position:absolute; inset:-9px;
+    border-radius:50%;
+    border:1px solid color-mix(in srgb, var(--accent1) 45%, transparent);
   }
   .result-badge .icon-svg{
-    width:58px; height:58px;
-    color:#fdfaf3;
-    filter:drop-shadow(0 2px 2px rgba(0,0,0,0.35));
+    width:78px; height:78px;
+    color:var(--accent1);
+    filter:drop-shadow(0 0 14px color-mix(in srgb, var(--accent1) 55%, transparent));
   }
   .result-title{ font-size:12.5px; color:var(--sub); margin-bottom:4px; letter-spacing:1px; }
   .result-name{ font-family:'Noto Serif KR', serif; font-size:24px; font-weight:700; margin-bottom:20px; color:var(--ember-bright); text-wrap:balance; }
@@ -289,12 +286,13 @@
   }
   .compat-icon{
     flex:none;
-    width:34px; height:34px;
+    width:38px; height:38px;
     border-radius:50%;
+    border:1.5px solid var(--accent1);
+    background:radial-gradient(circle at 38% 32%, color-mix(in srgb, var(--accent2) 30%, var(--panel-solid)), var(--panel-solid) 70%);
     display:flex; align-items:center; justify-content:center;
-    background:linear-gradient(135deg, var(--accent1), var(--accent2));
   }
-  .compat-icon .icon-svg{ width:18px; height:18px; color:#fdfaf3; }
+  .compat-icon .icon-svg{ width:19px; height:19px; color:var(--accent1); }
   .compat-text{ font-size:13.5px; color:var(--ink); line-height:1.5; }
   .compat-text b{ color:var(--ember-bright); }
 
@@ -483,19 +481,9 @@
   <!-- PAGE 1: 인트로 -->
   <div class="page active" id="page-intro">
     <div class="card">
-      <div class="portal-wrap">
-        <div class="portal-ring"></div>
-        <div class="teaser-ring">
-          <div class="teaser-icon" style="--a:0deg"><svg class="icon-svg"><use href="#icon-king"></use></svg></div>
-          <div class="teaser-icon" style="--a:45deg"><svg class="icon-svg"><use href="#icon-gypsy"></use></svg></div>
-          <div class="teaser-icon" style="--a:90deg"><svg class="icon-svg"><use href="#icon-dragon"></use></svg></div>
-          <div class="teaser-icon" style="--a:135deg"><svg class="icon-svg"><use href="#icon-mermaid"></use></svg></div>
-          <div class="teaser-icon" style="--a:180deg"><svg class="icon-svg"><use href="#icon-phoenix"></use></svg></div>
-          <div class="teaser-icon" style="--a:225deg"><svg class="icon-svg"><use href="#icon-gumiho"></use></svg></div>
-          <div class="teaser-icon" style="--a:270deg"><svg class="icon-svg"><use href="#icon-samurai"></use></svg></div>
-          <div class="teaser-icon" style="--a:315deg"><svg class="icon-svg"><use href="#icon-noble"></use></svg></div>
-        </div>
-        <div class="portal-core"><svg class="icon-svg"><use href="#icon-crystal"></use></svg></div>
+      <div class="sigil-wrap">
+        <div class="sigil-ring-outer"></div>
+        <div class="sigil-core"><svg class="icon-svg"><use href="#icon-crystal"></use></svg></div>
       </div>
       <h1>이 문을 열면,<br>전생이 시작됩니다</h1>
       <p class="subtitle">왕이었을까, 인어였을까, 아니면 구미호였을까.<br>질문 10개면 충분해요.</p>
@@ -834,8 +822,17 @@
     page.classList.add('active');
   }
 
+  function toRoman(n){
+    var map = [[10,"Ⅹ"],[9,"Ⅸ"],[5,"Ⅴ"],[4,"Ⅳ"],[1,"Ⅰ"]];
+    var out = "";
+    map.forEach(function(pair){
+      while(n >= pair[0]){ out += pair[1]; n -= pair[0]; }
+    });
+    return out;
+  }
+
   function renderProgress(){
-    qcountEl.textContent = (state.qIndex+1) + " / " + QUESTIONS.length;
+    qcountEl.textContent = "카드 " + toRoman(state.qIndex+1) + " / " + toRoman(QUESTIONS.length);
     progressEl.innerHTML = "";
     QUESTIONS.forEach(function(_, i){
       var d = document.createElement('div');
