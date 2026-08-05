@@ -301,8 +301,9 @@
   }
   .result-badge .icon-svg{
     width:78px; height:78px;
-    color:var(--accent1);
-    filter:drop-shadow(0 0 14px color-mix(in srgb, var(--accent1) 55%, transparent));
+    color:color-mix(in srgb, var(--accent1) 55%, white);
+    stroke-width:2.6;
+    filter:drop-shadow(0 0 18px color-mix(in srgb, var(--accent1) 70%, white));
   }
   .result-title{ font-size:13px; color:var(--gold-thread); margin-bottom:6px; letter-spacing:4px; font-weight:700; text-transform:uppercase; }
   .result-name{ font-family:'Noto Serif KR', serif; font-size:26px; font-weight:700; color:var(--ember-bright); text-wrap:balance; }
@@ -383,7 +384,7 @@
     background:radial-gradient(circle at 38% 32%, color-mix(in srgb, var(--accent2) 30%, var(--panel-solid)), var(--panel-solid) 70%);
     display:flex; align-items:center; justify-content:center;
   }
-  .compat-icon .icon-svg{ width:19px; height:19px; color:var(--accent1); }
+  .compat-icon .icon-svg{ width:19px; height:19px; color:color-mix(in srgb, var(--accent1) 55%, white); }
   .compat-text{ font-size:14px; color:var(--ink); line-height:1.5; }
   .compat-text b{ color:var(--ember-bright); }
 
